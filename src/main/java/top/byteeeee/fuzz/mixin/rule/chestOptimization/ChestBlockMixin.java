@@ -20,25 +20,27 @@
 
 package top.byteeeee.fuzz.mixin.rule.chestOptimization;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import top.byteeeee.fuzz.FuzzSettings;
 
+@GameVersion(version = "Minecraft >= 1.17")
 @Environment(EnvType.CLIENT)
-@Mixin(ChestBlock.class)
+@Mixin(ChestBlockEntity.class)
 public abstract class ChestBlockMixin {
-    @ModifyReturnValue(method = "getTicker", at = @At("RETURN"))
-    private <T extends BlockEntity> BlockEntityTicker<T> getTicker(BlockEntityTicker<T> original) {
-        return FuzzSettings.chestOptimization ? null : original;
+    @Inject(method = "lidAnimateTick", at = @At("HEAD"), cancellable = true)
+    private static void skipAnimationTick(CallbackInfo ci) {
+        if (FuzzSettings.chestOptimization) {
+            ci.cancel();
+        }
     }
 }

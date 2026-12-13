@@ -32,9 +32,11 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
 import top.byteeeee.fuzz.FuzzSettings;
 import top.byteeeee.fuzz.utils.ClientUtil;
 
+@GameVersion(version = "Minecraft >= 1.21.11")
 @Environment(EnvType.CLIENT)
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -46,10 +48,6 @@ public abstract class LivingEntityMixin {
         )
     )
     private boolean travel(LivingEntity entity, FluidState fluidState, Operation<Boolean> original) {
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && entity.isInLava()) {
-            return false;
-        } else {
-            return original.call(entity,fluidState);
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && entity.isInLava()) && original.call(entity,fluidState);
     }
 }

@@ -20,19 +20,25 @@
 
 package top.byteeeee.fuzz.utils.MessageTextEventUtils;
 
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStackTemplate;
+//#if MC>=260000
+//$$ import net.minecraft.world.item.ItemStackTemplate;
+//#else
+import net.minecraft.world.item.ItemStack;
+//#endif
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-@SuppressWarnings("unused")
+@GameVersion(version = "Minecraft >= 1.21.5")
 @Environment(EnvType.CLIENT)
 public class HoverEventUtil {
     public static final HoverEvent.Action SHOW_TEXT = HoverEvent.Action.SHOW_TEXT;
@@ -46,7 +52,11 @@ public class HoverEventUtil {
 
     static {
         HOVER_EVENT_ACTION_MAP.put(SHOW_TEXT, value -> new HoverEvent.ShowText((Component) value));
-        HOVER_EVENT_ACTION_MAP.put(SHOW_ITEM, value -> new HoverEvent.ShowItem((ItemStackTemplate) value));
+        //#if MC>=260000
+        //$$ HOVER_EVENT_ACTION_MAP.put(SHOW_ITEM, value -> new HoverEvent.ShowItem((ItemStackTemplate) value));
+        //#else
+        HOVER_EVENT_ACTION_MAP.put(SHOW_ITEM, value -> new HoverEvent.ShowItem((ItemStack) value));
+        //#endif
         HOVER_EVENT_ACTION_MAP.put(SHOW_ENTITY, value -> new HoverEvent.ShowEntity((HoverEvent.EntityTooltipInfo) value));
     }
 }

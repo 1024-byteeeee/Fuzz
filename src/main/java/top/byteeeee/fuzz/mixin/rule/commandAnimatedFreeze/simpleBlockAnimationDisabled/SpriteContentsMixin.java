@@ -20,36 +20,39 @@
 
 package top.byteeeee.fuzz.mixin.rule.commandAnimatedFreeze.simpleBlockAnimationDisabled;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 import net.minecraft.client.renderer.texture.SpriteContents;
-import net.minecraft.resources.Identifier;
 
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import top.byteeeee.fuzz.FuzzSettings;
 
+@GameVersion(version = "Minecraft >= 1.19.3")
 @Environment(EnvType.CLIENT)
 @Mixin(SpriteContents.class)
 public abstract class SpriteContentsMixin {
-    @Shadow
-    @Final
-    private Identifier name;
-
-    @ModifyReturnValue(method = "getFrameCount", at = @At("RETURN"))
-    private int noAnimation(int original) {
+    @Inject(
+        //#if MC>=12111
+        method = "createAnimationState",
+        //#else
+        //$$ method = "createTicker",
+        //#endif
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private void noAnimation(CallbackInfoReturnable<?> cir) {
         for (String block : FuzzSettings.animationDisableList) {
-            if (this.name.getPath().endsWith(block)) {
-                return 0;
+            if (((SpriteContents) (Object) this).name().getPath().endsWith(block)) {
+                cir.setReturnValue(null);
+                return;
             }
         }
-
-        return original;
     }
 }

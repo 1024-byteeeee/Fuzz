@@ -44,56 +44,49 @@ public abstract class EntityMixin {
     @ModifyReturnValue(method = "isInWater", at = @At("RETURN"))
     private boolean isInWater(boolean original) {
         Entity entity = (Entity) (Object) this;
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) {
-            return false;
-        } else {
-            return original;
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) && original;
     }
 
+    //#if MC>=12111
     @ModifyReturnValue(method = "isInShallowWater", at = @At("RETURN"))
     private boolean isInShallowWater(boolean original) {
         Entity entity = (Entity) (Object) this;
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) {
-            return false;
-        } else {
-            return original;
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) && original;
     }
+    //#endif
 
     @ModifyReturnValue(method = "isInLava", at = @At("RETURN"))
     private boolean isInLava(boolean original) {
         Entity entity = (Entity) (Object) this;
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) {
-            return false;
-        } else {
-            return original;
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) && original;
     }
 
-    @ModifyReturnValue(method = "updateFluidInteraction", at = @At("RETURN"))
+    @ModifyReturnValue(
+        //#if MC>=260000
+        //$$ method = "updateFluidInteraction",
+        //#else
+        method = "updateInWaterStateAndDoFluidPushing",
+        //#endif
+        at = @At("RETURN")
+    )
     private boolean noUpdate(boolean original) {
         Entity entity = (Entity) (Object) this;
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) {
-            return false;
-        } else {
-            return original;
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) && original;
     }
 
     @WrapOperation(
-        method = "updateFluidInteraction",
+        //#if MC>=260000
+        //$$ method = "updateFluidInteraction",
+        //#else
+        method = "updateFluidHeightAndDoFluidPushing",
+        //#endif
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;isPushedByFluid()Z"
         )
     )
     private boolean noPush(Entity entity, Operation<Boolean> original) {
-        if (FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) {
-            return false;
-        } else {
-            return original.call(entity);
-        }
+        return !(FuzzSettings.letFluidInteractLikeAir && ClientUtil.isLocalPlayerSelf(entity) && !entity.isOnFire()) && original.call(entity);
     }
 
    @Inject(method = "setSwimming", at = @At("HEAD"), cancellable = true)

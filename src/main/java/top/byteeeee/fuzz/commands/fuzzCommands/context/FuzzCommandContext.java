@@ -32,6 +32,7 @@ import net.minecraft.network.chat.MutableComponent;
 import top.byteeeee.fuzz.FuzzMod;
 import top.byteeeee.fuzz.FuzzModClient;
 import top.byteeeee.fuzz.FuzzSettings;
+import top.byteeeee.fuzz.settings.FuzzRuleRegistrar;
 import top.byteeeee.fuzz.settings.Rule;
 import top.byteeeee.fuzz.translations.FuzzTranslations;
 import top.byteeeee.fuzz.translations.Translator;
@@ -40,11 +41,11 @@ import top.byteeeee.fuzz.utils.MessageTextEventUtils.ClickEventUtil;
 import top.byteeeee.fuzz.utils.MessageTextEventUtils.HoverEventUtil;
 import top.byteeeee.fuzz.utils.Messenger;
 
+import java.util.Objects;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("LoggingSimilarMessage")
 @Environment(EnvType.CLIENT)
 public abstract class FuzzCommandContext {
     protected static final Translator tr = new Translator("command");
@@ -76,7 +77,7 @@ public abstract class FuzzCommandContext {
             try {
                 field.setAccessible(true);
                 Object currentValue = field.get(null);
-                Object defaultValue = FuzzSettings.DEFAULT_VALUES.get(field.getName());
+                Object defaultValue = FuzzRuleRegistrar.getDefaultValue(field.getName());
                 if (!Objects.equals(currentValue, defaultValue)) {
                     messages.add(ruleEntryText(field, currentValue));
                     hasEnabledRules = true;
@@ -154,7 +155,7 @@ public abstract class FuzzCommandContext {
     private static List<MutableComponent> buildRuleInfoMessages(Field field) throws IllegalAccessException {
         List<MutableComponent> messages = new ArrayList<>();
         Object currentValue = getFieldValue(field);
-        Object defaultValue = FuzzSettings.DEFAULT_VALUES.get(field.getName());
+        Object defaultValue = FuzzRuleRegistrar.getDefaultValue(field.getName());
         Rule annotation = field.getAnnotation(Rule.class);
 
         addRuleHeader(messages, field);
@@ -171,14 +172,14 @@ public abstract class FuzzCommandContext {
         String[] options = getOptions(field, annotation);
         String currentValue = value.toString();
         String defaultValue = getDefaultValue(field);
-        boolean isDefaultState = currentValue.equals(defaultValue);
+        boolean isDefaultState = Objects.equals(currentValue, defaultValue);
 
         MutableComponent optionsText = Messenger.s("");
         boolean hasCustomValue = false;
 
         for (String option : options) {
-            boolean isCurrent = option.equals(currentValue);
-            boolean isDefaultOption = option.equals(defaultValue);
+            boolean isCurrent = Objects.equals(option, currentValue);
+            boolean isDefaultOption = Objects.equals(option, defaultValue);
             hasCustomValue = addOptionButton(optionsText, field, option, isCurrent, isDefaultOption, isDefaultState) || hasCustomValue;
         }
 
@@ -238,7 +239,7 @@ public abstract class FuzzCommandContext {
             String extraKey = "fuzz.rule." + field.getName() + ".extra." + i;
             String extraText = Messenger.tr(extraKey).getString();
 
-            if (extraKey.equals(extraText)) {
+            if (Objects.equals(extraKey, extraText)) {
                 break;
             }
 
@@ -317,7 +318,7 @@ public abstract class FuzzCommandContext {
     }
 
     private static String getDefaultValue(Field field) {
-        Object defaultValueObj = FuzzSettings.DEFAULT_VALUES.get(field.getName());
+        Object defaultValueObj = FuzzRuleRegistrar.getDefaultValue(field.getName());
         return defaultValueObj != null ? defaultValueObj.toString() : "";
     }
 

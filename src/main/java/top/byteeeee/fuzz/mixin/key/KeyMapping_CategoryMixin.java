@@ -20,6 +20,8 @@
 
 package top.byteeeee.fuzz.mixin.key;
 
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
@@ -36,6 +38,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import top.byteeeee.fuzz.utils.IdentifierUtil;
 import top.byteeeee.fuzz.utils.Messenger;
 
+@GameVersion(version = "Minecraft >= 1.21.9")
 @Environment(EnvType.CLIENT)
 @Mixin(targets = "net.minecraft.client.KeyMapping$Category")
 public abstract class KeyMapping_CategoryMixin {

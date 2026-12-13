@@ -101,11 +101,15 @@ public class Messenger {
     }
 
     public static void tell(MutableComponent text, boolean actionBar) {
-        if (actionBar) {
-            ClientUtil.getCurrentPlayer().sendOverlayMessage(text);
-        } else {
-            ClientUtil.getCurrentPlayer().sendSystemMessage(text);
-        }
+        //#if MC>=260000
+        //$$ if (actionBar) {
+        //$$     ClientUtil.getCurrentPlayer().sendOverlayMessage(text);
+        //$$ } else {
+        //$$     ClientUtil.getCurrentPlayer().sendSystemMessage(text);
+        //$$ }
+        //#else
+        ClientUtil.getCurrentPlayer().displayClientMessage(text, actionBar);
+        //#endif
     }
 
     public static void sendChatCommand(String text) {
@@ -113,7 +117,11 @@ public class Messenger {
             if (text.startsWith("/")) {
                 text = text.substring(1);
             }
+            //#if MC>=11900
             ClientUtil.getCurrentPlayer().connection.sendCommand(text);
+            //#else
+            //$$ ClientUtil.getCurrentPlayer().chat("/" + text);
+            //#endif
         }
     }
 

@@ -20,85 +20,36 @@
 
 package top.byteeeee.fuzz.mixin.rule.waterFogColor;
 
+import top.byteeeee.annotationtoolbox.annotation.GameVersion;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import top.byteeeee.fuzz.FuzzSettings;
+import top.byteeeee.fuzz.validators.HexValidator;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.world.level.material.FogType;
+import org.joml.Vector4f;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import top.byteeeee.fuzz.FuzzSettings;
-
-import java.util.Objects;
-
+@GameVersion(version = "Minecraft >= 1.21.6 && Minecraft < 26.1")
 @Environment(EnvType.CLIENT)
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
-    @Shadow
-    protected abstract FogType getFogType(Camera camera);
-
-    @ModifyArg(
-        method = "computeFogColor",
-        at = @At(
-            value = "INVOKE",
-            target = "Lorg/joml/Vector4f;set(FFFF)Lorg/joml/Vector4f;"
-        ),
-        index = 0
-    )
-    private float modifyFogRed(float originalRed, @Local(argsOnly = true) Camera camera) {
-        return getCustomColorComponent(0, originalRed, camera);
-    }
-
-    @ModifyArg(
-        method = "computeFogColor",
-        at = @At(
-            value = "INVOKE",
-            target = "Lorg/joml/Vector4f;set(FFFF)Lorg/joml/Vector4f;"
-        ),
-        index = 1
-    )
-    private float modifyFogGreen(float originalGreen, @Local(argsOnly = true) Camera camera) {
-        return getCustomColorComponent(1, originalGreen, camera);
-    }
-
-    @ModifyArg(
-        method = "computeFogColor",
-        at = @At(
-            value = "INVOKE",
-            target = "Lorg/joml/Vector4f;set(FFFF)Lorg/joml/Vector4f;"
-        ),
-        index = 2
-    )
-    private float modifyFogBlue(float originalBlue, @Local(argsOnly = true) Camera camera) {
-        return getCustomColorComponent(2, originalBlue, camera);
-    }
-
-    @Unique
-    private float getCustomColorComponent(int index, float originalValue, Camera camera) {
-        FogType fogType = this.getFogType(camera);
-        if (Objects.equals(FuzzSettings.waterFogColor, "false") || FuzzSettings.waterFogColor == null) {
-            return originalValue;
+    @ModifyReturnValue(method = "computeFogColor", at = @At("RETURN"))
+    private Vector4f modifyColor(Vector4f original, @Local(argsOnly = true) Camera camera) {
+        if (camera.getFluidInCamera() != FogType.WATER) {
+            return original;
         }
-
-        try {
-            String colorStr = FuzzSettings.waterFogColor.startsWith("#") ? FuzzSettings.waterFogColor.substring(1) : FuzzSettings.waterFogColor;
-            int colorInt = Integer.parseInt(colorStr, 16);
-            int colorComponent = switch (index) {
-                case 0 -> (colorInt >> 16) & 0xFF; // r
-                case 1 -> (colorInt >> 8) & 0xFF; // g
-                case 2 -> colorInt & 0xFF; // b
-                default -> 0;
-            };
-            return colorComponent / 255.0f;
-        } catch (Exception e) {
-            return originalValue;
+        String color = FuzzSettings.waterFogColor;
+        if (!HexValidator.isValidHexColor(color)) {
+            return original;
         }
+        int rgb = Integer.parseInt(color.substring(1), 16);
+        return new Vector4f(((rgb >>> 16) & 255) / 255.0F, ((rgb >>> 8) & 255) / 255.0F, (rgb & 255) / 255.0F, original.w);
     }
 }

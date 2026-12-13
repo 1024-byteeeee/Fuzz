@@ -25,36 +25,35 @@ import net.fabricmc.api.Environment;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.PackRepository;
 
 import top.byteeeee.fuzz.FuzzModClient;
-import top.byteeeee.fuzz.FuzzSettings;
 import top.byteeeee.fuzz.settings.Observer;
-import top.byteeeee.fuzz.utils.IdentifierUtil;
+import top.byteeeee.fuzz.utils.BuiltinResourcesPackAdder;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Environment(EnvType.CLIENT)
 public class ChestOptimizationObserver extends Observer<Boolean> {
-    private static final Identifier PACK_ID = IdentifierUtil.of("fuzz_mod", "chest_optimization");
-
     @Override
     public void onValueChange(FabricClientCommandSource source, Boolean oldValue, Boolean newValue) {
         PackRepository packManager = FuzzModClient.minecraftClient.getResourcePackRepository();
-        var options = FuzzModClient.minecraftClient.options;
-        String id = PACK_ID.toString();
-        boolean repoHas = packManager.isAvailable(id);
-        boolean selected = options.resourcePacks.contains(id);
+        net.minecraft.client.Options options = FuzzModClient.minecraftClient.options;
+        String id = BuiltinResourcesPackAdder.chestPackId();
+        packManager.reload();
+        List<String> selectedPacks = new ArrayList<>(packManager.getSelectedIds());
+        selectedPacks.removeIf(packId -> Objects.equals(packId, id));
+        options.resourcePacks.removeIf(packId -> Objects.equals(packId, id));
+        options.incompatibleResourcePacks.removeIf(packId -> Objects.equals(packId, id));
 
-        if (FuzzSettings.chestOptimization && !selected && repoHas) {
-            packManager.addPack(id);
+        if (newValue && packManager.isAvailable(id)) {
+            selectedPacks.add(id);
             options.resourcePacks.add(id);
         }
 
-        if (!FuzzSettings.chestOptimization && selected) {
-            packManager.removePack(id);
-            options.resourcePacks.remove(id);
-        }
-
+        packManager.setSelected(selectedPacks);
         options.save();
         FuzzModClient.minecraftClient.reloadResourcePacks();
     }

@@ -54,7 +54,15 @@ import java.util.Objects;
 @Environment(EnvType.CLIENT)
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
-    @Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
+    @Inject(
+        //#if MC>=260000
+        //$$ method = "pickBlockOrEntity",
+        //#else
+        method = "pickBlock",
+        //#endif
+        at = @At("HEAD"),
+        cancellable = true
+    )
     private void doItemPick(CallbackInfo ci) {
         if (!Objects.equals(FuzzSettings.pickFluidBucketItemInCreative, "false")) {
             boolean needSneaking = Objects.equals(FuzzSettings.pickFluidBucketItemInCreative, "sneaking");
