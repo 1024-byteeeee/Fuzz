@@ -32,8 +32,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 //#else
 //$$ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 //#endif
+//#if MC>=260400
+//$$ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+//$$ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+//#else
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+//#endif
 
 import net.minecraft.client.Camera;
 //#if MC>=12100
@@ -43,7 +48,11 @@ import net.minecraft.client.DeltaTracker;
 //$$ import net.minecraft.client.gui.GuiComponent;
 //#endif
 import net.minecraft.client.Minecraft;
+//#if MC>=260400
+//$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#else
 import net.minecraft.client.gui.GuiGraphics;
+//#endif
 //#if MC>=12109
 import net.minecraft.client.renderer.rendertype.RenderType;
 //#endif
@@ -83,10 +92,18 @@ public class CoordCompassRenderer {
         //#else
         //$$ HudRenderCallback.EVENT.register(CoordCompassRenderer::renderHud);
         //#endif
+        //#if MC>=260400
+        //$$ LevelRenderEvents.COLLECT_SUBMITS.register(CoordCompassRenderer::renderWorld);
+        //#else
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(CoordCompassRenderer::renderWorld);
+        //#endif
     }
 
+    //#if MC>=260400
+    //$$ protected static void renderWorld(LevelSubmitContext context) {
+    //#else
     protected static void renderWorld(WorldRenderContext context) {
+    //#endif
         if (!isActive || targetCoord == null || targetCoord == Vec3.ZERO || !FuzzSettings.commandCoordCompass) {
             return;
         }
@@ -102,7 +119,11 @@ public class CoordCompassRenderer {
         //#else
         Camera camera = client.gameRenderer.getMainCamera();
         //#endif
+        //#if MC>=260400
+        //$$ PoseStack matrixStack = context.poseStack();
+        //#else
         PoseStack matrixStack = context.matrices();
+        //#endif
         //#if MC<12111
         //$$ if (matrixStack == null) {
         //$$     return;
@@ -166,7 +187,10 @@ public class CoordCompassRenderer {
         matrixStack.popPose();
     }
 
-    //#if MC>=12100
+    //#if MC>=260400
+    //$$ protected static void renderHud(GuiGraphicsExtractor drawContext) {
+    //$$     float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+    //#elseif MC>=12100
     protected static void renderHud(GuiGraphics drawContext, DeltaTracker renderTickCounter) {
         float partialTick = renderTickCounter.getGameTimeDeltaPartialTick(true);
     //#else
@@ -250,13 +274,21 @@ public class CoordCompassRenderer {
         return centerY;
     }
 
+    //#if MC>=260400
+    //$$ private static void renderXMark(GuiGraphicsExtractor drawContext, int centerX, int centerY) {
+    //#else
     private static void renderXMark(GuiGraphics drawContext, int centerX, int centerY) {
+    //#endif
         int size = 8;
         drawLine(drawContext, centerX - size, centerY - size, centerX + size, centerY + size);
         drawLine(drawContext, centerX - size, centerY + size, centerX + size, centerY - size);
     }
 
+    //#if MC>=260400
+    //$$ private static void renderCircle(GuiGraphicsExtractor drawContext, int centerX, int centerY) {
+    //#else
     private static void renderCircle(GuiGraphics drawContext, int centerX, int centerY) {
+    //#endif
         int radius = 13;
         int segments = 66;
 
@@ -287,7 +319,11 @@ public class CoordCompassRenderer {
         }
     }
 
+    //#if MC>=260400
+    //$$ private static void renderArrow(GuiGraphicsExtractor drawContext, int startX, int startY, int endX, int endY) {
+    //#else
     private static void renderArrow(GuiGraphics drawContext, int startX, int startY, int endX, int endY) {
+    //#endif
         drawLine(drawContext, startX, startY, endX, endY);
 
         double angle = Math.atan2(endY - startY, endX - startX);
@@ -302,7 +338,11 @@ public class CoordCompassRenderer {
         drawLine(drawContext, endX, endY, arrow2X, arrow2Y);
     }
 
+    //#if MC>=260400
+    //$$ private static void drawLine(GuiGraphicsExtractor drawContext, int x1, int y1, int x2, int y2) {
+    //#else
     private static void drawLine(GuiGraphics drawContext, int x1, int y1, int x2, int y2) {
+    //#endif
         int dx = Math.abs(x2 - x1);
         int dy = Math.abs(y2 - y1);
         int sx = x1 < x2 ? 1 : -1;
@@ -337,8 +377,14 @@ public class CoordCompassRenderer {
         }
     }
 
+    //#if MC>=260400
+    //$$ private static void drawCenteredString(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, String text, int x, int y, int color) {
+    //#else
     private static void drawCenteredString(GuiGraphics graphics, net.minecraft.client.gui.Font font, String text, int x, int y, int color) {
-        //#if MC>=12000
+    //#endif
+        //#if MC>=260400
+        //$$ graphics.centeredText(font, text, x, y, color);
+        //#elseif MC>=12000
         graphics.drawCenteredString(font, text, x, y, color);
         //#else
         //$$ GuiComponent.drawCenteredString(graphics, font, text, x, y, color);

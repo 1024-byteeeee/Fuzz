@@ -47,7 +47,11 @@ import org.joml.Vector4f;
 public abstract class FogRendererMixin {
     @Inject(method = "computeFogColor", at = @At("RETURN"))
     private void modifyColor(CallbackInfo ci, @Local(argsOnly = true) Vector4f original, @Local(argsOnly = true) Camera camera) {
+        //#if MC>=260400
+        //$$ if (camera.getFogType() != FogType.WATER) {
+        //#else
         if (camera.getFluidInCamera() != FogType.WATER) {
+        //#endif
             return;
         }
 

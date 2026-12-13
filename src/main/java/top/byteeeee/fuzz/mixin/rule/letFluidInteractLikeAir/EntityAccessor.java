@@ -24,11 +24,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
+//#if MC>=260400
+import org.spongepowered.asm.mixin.gen.Invoker;
+//#else
+//$$ import org.spongepowered.asm.mixin.gen.Accessor;
+//#endif
 
 @Environment(EnvType.CLIENT)
 @Mixin(Entity.class)
 public interface EntityAccessor {
-    @Accessor("wasTouchingWater")
+    //#if MC>=260400
+    @Invoker("isInWater")
     boolean fuzz$getWasTouchingWater();
+    //#else
+    //$$ @Accessor("wasTouchingWater")
+    //$$ boolean fuzz$getWasTouchingWater();
+    //#endif
 }
